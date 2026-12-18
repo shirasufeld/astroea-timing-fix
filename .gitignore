@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.exe
+*.bak
+*.tmp
+*.dmp
+*.log
+.DS_Store
