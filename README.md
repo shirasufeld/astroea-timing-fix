@@ -22,7 +22,7 @@ Patched     (30 × 1000000) / 1000 = 30000 µs
 
 The multiplication uses a 128-bit intermediate result. The query fails if the frequency is zero or the quotient exceeds 64 bits. Other query types are unchanged.
 
-Switching graphics backends in CrossOver didn't help. With the patch, the log still shows a frequency of 0.001000, but the game loads and the dropship launches.
+The other graphics backends in CrossOver didn't hit this division but crashed after the dropship launch. With the backend on Auto and the patch applied, the log still shows a frequency of 0.001000, but the game loads and the dropship launches.
 
 ## Usage
 
@@ -58,6 +58,6 @@ Steam app 361420, build 27271880, Windows x64, Unreal Engine 4.15.2. The executa
 | Original | `c03e2089d985c9720d8f2dab06dd42a1914d61f12c2a31cf197c00fda3481aef` |
 | Patched | `2a9489d332a528aa15d60a326214880c46f236edc25fc15e80c5adf2687f6aff` |
 
-Codex Astra6.3 analyzed the crash logs and minidumps and wrote the patch.
+Codex Astra6.3 analyzed the crash logs and minidumps and wrote the patch. Claude Fable 5.2 reviewed it against the executable and the later logs and fixed the script's backup cleanup.
 
 The [MIT license](LICENSE) covers the patching tool. This repository contains no game files.
