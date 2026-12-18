@@ -9,7 +9,7 @@ import stat
 import sys
 import tempfile
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 SIZE = 119396536
 ORIGINAL = "c03e2089d985c9720d8f2dab06dd42a1914d61f12c2a31cf197c00fda3481aef"
 PATCHED = "2a9489d332a528aa15d60a326214880c46f236edc25fc15e80c5adf2687f6aff"
@@ -78,6 +78,19 @@ def copy_synced(source, out, patch=False):
     os.fsync(out.fileno())
 
 
+def create_backup(target, backup):
+    # Exclusive creation prevents overwriting even a broken link.
+    out = backup.open("xb")
+    try:
+        with out:
+            copy_synced(target, out)
+        verify(backup, ORIGINAL)
+    except BaseException:
+        # A partial backup would make every later run refuse to continue.
+        backup.unlink(missing_ok=True)
+        raise
+
+
 def install(target, backup, current, desired):
     applying = desired == PATCHED
     source = target if applying else backup
@@ -115,10 +128,7 @@ def run(action, path):
         if not original:
             raise Refusal(f"Original backup missing: {backup}. Use Steam verification to recover.")
         if action == "apply":
-            # Exclusive creation prevents overwriting even a broken link.
-            with backup.open("xb") as out:
-                copy_synced(target, out)
-            verify(backup, ORIGINAL)
+            create_backup(target, backup)
         else:
             print("Backup: absent (created on apply)")
     else:

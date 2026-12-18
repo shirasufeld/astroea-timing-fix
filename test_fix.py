@@ -75,6 +75,26 @@ class SafetyTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), self.patched)
         self.assertEqual(self.backup.read_bytes(), self.original[::-1])
 
+    def test_backup_failure(self):
+        def disk_full(source, out, patch=False):
+            out.write(source.read_bytes()[:10])
+            raise OSError(28, "No space left on device")
+
+        with patch.object(fix, "copy_synced", disk_full):
+            self.invoke("apply", 1)
+        self.assertFalse(self.backup.exists())
+        self.assertEqual(self.target.read_bytes(), self.original)
+
+        def wrong_copy(source, out, patch=False):
+            out.write(source.read_bytes()[::-1])
+
+        with patch.object(fix, "copy_synced", wrong_copy):
+            self.invoke("apply", 1)
+        self.assertFalse(self.backup.exists())
+        self.assertEqual(self.target.read_bytes(), self.original)
+        self.invoke("apply")
+        self.assertEqual(self.backup.read_bytes(), self.original)
+
     def test_missing_backup(self):
         self.target.write_bytes(self.patched)
         self.invoke("restore", 1)
